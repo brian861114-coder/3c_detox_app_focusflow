@@ -24,6 +24,7 @@ card_reviewed: 2026-09-24
 ## 結構與入口
 - `lib/` Flutter UI；`android/` 原生攔截；`assets/` 音效圖示；`test/`
 - 依賴：`pubspec.yaml`。安裝檔：`flutter build apk --release`（架構文件）
+- 導覽手冊：`PROJECT_GUIDE.html`（cursor-grok-4.6-medium 產生，2026-10-01；來源未逐條人工核對）
 
 ## 外部依賴
 - 無後端、無網路（release 無 INTERNET 權限）；使用系統字型（2026-09-24 移除 google_fonts）
