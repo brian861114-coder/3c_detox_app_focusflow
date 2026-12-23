@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="blocker_description">開いているアプリとブラウザの URL を読み取り、選んだものをブロックします。データは端末の外に出ません。</string>
+    <string name="reminder_channel">リマインダー</string>
+    <string name="tile_focus">集中を開始</string>
+    <string name="tile_whole_phone">スマホをロック</string>
+</resources>

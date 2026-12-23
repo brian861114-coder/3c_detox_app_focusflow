@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focus_flow/models/block_list.dart';
 import 'package:focus_flow/models/focus_session.dart';
+import 'package:focus_flow/models/lock_mode.dart';
 import 'package:focus_flow/models/schedule.dart';
 import 'package:focus_flow/providers/schedule_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,7 +16,7 @@ void main() {
         now: t0,
         focusSeconds: minutes * 60,
         pomodoro: pomodoro,
-        strict: false,
+        lock: LockMode.none,
         blockedApps: const ['com.example.distraction'],
       );
 

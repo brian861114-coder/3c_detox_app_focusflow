@@ -2,18 +2,22 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/schedule.dart';
+import '../services/app_clock.dart';
 
 class ScheduleProvider with ChangeNotifier {
   List<FocusSchedule> _schedules = [];
 
   bool _isLoaded = false;
 
-  List<FocusSchedule> get schedules => _schedules;
+  List<FocusSchedule> get schedules => List.unmodifiable(_schedules);
   bool get isLoaded => _isLoaded;
 
   ScheduleProvider() {
     _loadSchedules();
   }
+
+  /// Reads everything again, after a backup was restored.
+  Future<void> reload() => _loadSchedules();
 
   Future<void> _loadSchedules() async {
     final prefs = await SharedPreferences.getInstance();
@@ -42,84 +46,58 @@ class ScheduleProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Replaces the schedule with the same id.
+  void updateSchedule(FocusSchedule schedule) => _update((s) => s.id == schedule.id, (_) => schedule);
+
   void removeSchedule(String id) {
     _schedules.removeWhere((schedule) => schedule.id == id);
     _saveSchedules();
     notifyListeners();
   }
 
-  /// Toggle the enabled/disabled state of a schedule
-  void toggleScheduleEnabled(String id) {
-    final index = _schedules.indexWhere((s) => s.id == id);
-    if (index != -1) {
-      _schedules[index] = _schedules[index].copyWith(
-        isEnabled: !_schedules[index].isEnabled,
-      );
-      _saveSchedules();
-      notifyListeners();
-    }
+  void _update(bool Function(FocusSchedule) test, FocusSchedule Function(FocusSchedule) update) {
+    if (!_schedules.any(test)) return;
+    _schedules = [for (final s in _schedules) test(s) ? update(s) : s];
+    _saveSchedules();
+    notifyListeners();
   }
 
-  /// Get list of schedule names that use a specific block list
-  List<String> getSchedulesUsingBlockList(String blockListId) {
-    final result = <String>[];
-    for (var schedule in _schedules) {
-      if (schedule.blockListId == blockListId) {
-        final time = '${schedule.startHour.toString().padLeft(2, '0')}:${schedule.startMinute.toString().padLeft(2, '0')}';
-        result.add(time);
-      }
-    }
-    return result;
+  /// Enabling also acknowledges a changed block list, clearing its warning.
+  void setEnabled(String id, bool enabled) {
+    _update(
+      (s) => s.id == id,
+      (s) => s.copyWith(isEnabled: enabled, blockListChanged: enabled ? false : s.blockListChanged),
+    );
   }
 
-  /// When a block list is deleted or modified,
-  /// disable all schedules using it and mark them with blockListChanged flag
-  void onBlockListChanged(String blockListId) {
-    bool changed = false;
-    for (int i = 0; i < _schedules.length; i++) {
-      if (_schedules[i].blockListId == blockListId) {
-        _schedules[i] = _schedules[i].copyWith(
-          isEnabled: false,
-          blockListChanged: true,
-        );
-        changed = true;
-      }
-    }
-    if (changed) {
-      _saveSchedules();
-      notifyListeners();
-    }
+  /// Ends the running window of schedule [id] early; later windows still apply.
+  void skipCurrentWindow(String id) {
+    final now = AppClock.now();
+    _update((s) => s.id == id && s.windowEnd(now) != null, (s) => s.copyWith(skipUntil: s.windowEnd(now)));
   }
 
-  /// Clear the blockListChanged flag for a schedule (user acknowledges the change)
-  void clearBlockListChangedFlag(String scheduleId) {
-    final index = _schedules.indexWhere((s) => s.id == scheduleId);
-    if (index != -1) {
-      _schedules[index] = _schedules[index].copyWith(blockListChanged: false);
-      _saveSchedules();
-      notifyListeners();
-    }
+  List<FocusSchedule> schedulesUsing(String blockListId) =>
+      _schedules.where((s) => s.blockListId == blockListId).toList();
+
+  /// Turns off every schedule using a list that is being deleted, and marks
+  /// them so the user notices.
+  void onBlockListDeleted(String blockListId) {
+    _update(
+      (s) => s.blockListId == blockListId,
+      (s) => s.copyWith(isEnabled: false, blockListChanged: true),
+    );
   }
 
-  /// Returns the enabled schedule whose window contains [now] (default: current time),
+  /// Enabled schedules whose window contains [now].
+  List<FocusSchedule> runningAt(DateTime now) =>
+      _schedules.where((s) => s.isEnabled && s.windowEnd(now) != null).toList();
+
+  /// The first enabled schedule whose window contains [now] (default: current time),
   /// together with when that window ends, or null.
   ActiveScheduleWindow? activeWindow([DateTime? now]) {
-    now ??= DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-
-    for (final schedule in _schedules) {
-      if (!schedule.isEnabled) continue;
-      // Check today's occurrence, then yesterday's (in case it crosses midnight)
-      for (final day in [today, DateTime(today.year, today.month, today.day - 1)]) {
-        if (!schedule.weekdays.contains(day.weekday)) continue;
-        final start = DateTime(day.year, day.month, day.day, schedule.startHour, schedule.startMinute);
-        final end = start.add(Duration(minutes: schedule.durationMinutes));
-        if (!now.isBefore(start) && now.isBefore(end)) {
-          return ActiveScheduleWindow(schedule, end);
-        }
-      }
-    }
-    return null;
+    now ??= AppClock.now();
+    final running = runningAt(now);
+    return running.isEmpty ? null : ActiveScheduleWindow(running.first, running.first.windowEnd(now)!);
   }
 }
 

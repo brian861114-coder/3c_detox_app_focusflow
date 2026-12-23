@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/icon_source/leaf-full.svg">
+<title>focus_on 手機模擬器</title>
+<style>
+:root{--paper:#f2f2f7;--surface:#fff;--fill:#e5e5ea;--line:#d8d8dc;--ink:#1c1c1e;--blue:#007aff;--bluet:#0062cc;--green:#34c759;--red:#ff3b30;--redt:#d70015;--indigo:#5856d6;--pink:#ff2d55;--orange:#ff9500}
+*{box-sizing:border-box}
+body{margin:0;background:#e3e6ee;color:var(--ink);font:450 20px/1.6 -apple-system,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,.wheel:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.page{display:flex;gap:48px;justify-content:center;align-items:flex-start;padding:28px 24px}
+.phone{width:390px;height:min(800px,calc(100vh - 56px));min-height:560px;position:sticky;top:28px;flex:none;border:10px solid #000;border-radius:52px;overflow:hidden;background:var(--paper);display:flex;flex-direction:column}
+.status{display:flex;justify-content:space-between;padding:10px 28px 4px;font-size:16px;font-weight:600}
+.view{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.homebar{border:0;background:var(--surface);height:40px;flex:none;display:grid;place-items:center;font-size:16px;font-weight:600}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:6px 16px 20px;scrollbar-width:none}
+.scroll::-webkit-scrollbar,.sheet::-webkit-scrollbar,.wheel::-webkit-scrollbar{display:none}
+.foot{padding:8px 16px 12px}
+h1{font-size:28px;line-height:1.35;margin:0}h2{font-size:20px;line-height:1.4;margin:22px 0 8px}
+.big1{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.big1 h1{font-size:34px}
+.link{border:0;background:none;color:var(--bluet);font-size:16px;font-weight:500;display:flex;align-items:center;gap:6px;min-height:44px}
+.side{width:440px;max-width:100%}
+.side p{margin:6px 0 14px}.side .btn{margin:0 6px 8px 0;background:var(--surface);color:var(--ink)}.side .btn.g{background:var(--blue);color:#fff}
+.clock{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.4}
+.steps{padding:4px 18px;margin:0;list-style:none;background:var(--surface);border-radius:18px}
+.steps li{padding:12px 0;display:flex;gap:14px;align-items:center;line-height:1.5}.steps li+li{border-top:1px solid var(--line)}
+.steps span{flex:1}.steps .btn{margin:0;flex:none}.steps b{display:block}
+.btn{border:0;background:var(--fill);border-radius:12px;min-height:46px;padding:6px 16px;font-size:18px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.g{background:var(--blue);color:#fff}.btn.r{background:#ffe2e0;color:var(--redt)}
+.btn.big{width:100%;min-height:58px;border-radius:16px;font-size:20px}
+.btn:active{opacity:.7}.btn:disabled{background:var(--fill);color:#8a8a8e;cursor:not-allowed}
+.panel{border-radius:16px;background:var(--surface);overflow:hidden;margin-bottom:16px}
+.panel.warn{box-shadow:inset 0 0 0 1.5px var(--red)}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 16px;border:0;background:none;text-align:left;position:relative}
+.panel>.row+.row::before,.panel>.sub+.row::before{content:"";position:absolute;top:0;right:0;left:16px;border-top:1px solid var(--line)}
+.row .t{flex:1;min-width:0;line-height:1.35}.row small{display:block;font-size:16px;line-height:1.45}
+button.row:active{background:var(--fill)}
+.mut{color:#8a8a8e}.mut svg,svg.mut{width:20px;height:20px}
+.ic{border:0;background:none;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;flex:none}
+.red{color:var(--redt)}.green{color:#1f7a37}.blue{color:var(--blue)}
+.sw{width:51px;height:31px;border-radius:16px;border:0;position:relative;flex:none;background:#dcdce0;padding:0;transition:background .15s}
+.sw i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0003;transition:left .15s}
+.sw.on{background:var(--green)}.sw.on i{left:22px}.sw.block.on{background:var(--red)}
+.nav{display:flex;border-top:1px solid var(--line);background:var(--surface);flex:none}
+.nav button{flex:1;border:0;background:none;padding:6px 0 4px;font-size:16px;line-height:1.35;color:#5a5a5e}
+.nav span{display:grid;place-items:center;height:28px}.nav .on{color:var(--bluet);font-weight:600}
+.tcard{padding:22px 16px 16px}
+.dial{position:relative;width:252px;height:252px;margin:0 auto 22px;border:0;background:none;padding:0;display:grid;place-items:center;border-radius:50%}
+.dial>svg{position:absolute;inset:0;width:100%;height:100%}
+.dial div{position:relative;text-align:center;font-size:16px;line-height:1.4}
+.dial strong{display:block;font-size:56px;line-height:1.15;font-variant-numeric:tabular-nums}.dial strong.long{font-size:42px}
+.dial em{font-style:normal;color:var(--bluet)}
+.tile{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;color:#fff;background:#8e8e93}.tile svg{width:21px;height:21px}
+.tile.s{width:24px;height:24px;border-radius:6px}.tile.s svg{width:15px;height:15px}
+.tile.time{background:var(--blue)}.tile.lk{background:var(--indigo)}.tile.snd{background:var(--pink)}.tile.blk{background:var(--red)}.tile.ok{background:var(--green)}.tile.warnt{background:var(--orange)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;background:var(--surface);border-radius:22px;padding:7px 15px;font-size:16px;font-weight:500;display:inline-flex;gap:6px;align-items:center;min-height:42px}
+.chip svg{width:18px;height:18px;color:var(--blue)}.chip.on{background:var(--red);color:#fff;font-weight:700}.chip.on svg{color:#fff}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:12px}
+.days .chip{justify-content:center;padding:0;height:44px;background:var(--paper)}.days .on{background:var(--blue)}
+input[type=text],input[type=password]{width:100%;border:0;background:var(--surface);border-radius:12px;padding:10px 16px;min-height:52px}
+input::placeholder{color:#75757a}
+.name{font-weight:700;margin-bottom:16px}
+.over{position:absolute;inset:0;background:#0006;display:grid;place-items:center;padding:20px;z-index:5}
+.over.low{place-items:end stretch;padding:0}
+.dialog{background:var(--paper);border-radius:22px;padding:22px;width:100%;max-height:100%;overflow:auto}
+.dialog h1{font-size:20px}.dialog .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.sheet{background:var(--paper);border-radius:22px 22px 0 0;padding:10px 16px 16px;max-height:92%;overflow:auto}
+.sheet::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:#c5c5c7;margin:0 auto 14px}
+.sheet h1{font-size:20px;text-align:center;margin-bottom:14px}.sheet .panel:last-child{margin:0}
+.wheels{display:flex;gap:6px;position:relative;height:190px;margin-bottom:14px}
+.wheels::before{content:"";position:absolute;left:0;right:0;top:76px;height:38px;border-radius:10px;background:var(--fill)}
+.wheel{flex:1;overflow-y:scroll;scroll-snap-type:y mandatory;padding:76px 0;text-align:center;position:relative;scrollbar-width:none;-webkit-mask:linear-gradient(#0002,#000 42%,#000 58%,#0002);mask:linear-gradient(#0002,#000 42%,#000 58%,#0002)}
+.wheel div{height:38px;line-height:38px;scroll-snap-align:center;font-size:22px;font-variant-numeric:tabular-nums}
+.pair{display:flex;gap:12px}.pair .btn{flex:1}
+.val{background:var(--paper);border-radius:8px;padding:4px 12px;font-size:18px;color:var(--bluet)}
+.code{font-family:Consolas,monospace;font-size:20px;line-height:1.6;user-select:none}
+.toast{position:absolute;left:16px;right:16px;bottom:90px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px;font-size:16px;z-index:9}
+.head{display:flex;align-items:center;gap:6px;padding:2px 8px;font-weight:700;flex:none}.head .c{flex:1;text-align:center;padding-right:44px}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 6px;padding:36px 14px;flex:1;align-content:start;background:#cfe0f5}
+.apps button{border:0;background:none;font-size:16px;line-height:1.4;padding:0;font-weight:500}
+.apps b{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 6px;border-radius:15px;background:#fff;color:#fff;font-size:24px}.apps b{overflow:hidden}
+.blocked{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:12px;padding:24px}
+.blocked p{margin:0 0 20px}.blocked .tile{width:84px;height:84px;border-radius:22px;margin:0 auto 8px}.blocked .tile svg{width:52px;height:52px}
+.feed{background:var(--surface);border-radius:16px;padding:16px;margin-bottom:12px}
+.meta{display:flex;align-items:center;gap:8px;font-size:16px;line-height:1.5;margin-top:6px}
+.card{padding:12px 8px 14px 16px}.card .top{display:flex;align-items:center}.card .top b{flex:1;font-size:29px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.page{flex-direction:column;align-items:center;padding:12px 0;gap:20px}.phone{width:100%;max-width:390px;border-width:6px;border-radius:38px;position:relative;top:0;height:760px}.side{padding:0 18px}}
+.note{position:absolute;top:44px;left:10px;right:10px;z-index:9;display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border:0;border-radius:18px;background:#fff;box-shadow:0 6px 24px #0003}.note small{display:block}
+.say{background:#fff;border-radius:16px;padding:18px;width:100%;font-size:20px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="page">
+  <main class="phone" aria-label="模擬手機">
+    <div class="status"><span id="stime"></span><span id="sday"></span></div>
+    <div class="view" id="view"></div>
+    <button class="homebar" data-a="home">回手機桌面</button>
+  </main>
+  <aside class="side">
+    <div class="clock" id="clock"></div>
+    <p>快轉時間，看封鎖何時開始和結束。</p>
+    <div>
+      <button class="btn" data-a="skip" data-v="1">+1 分</button><button class="btn" data-a="skip" data-v="10">+10 分</button><button class="btn" data-a="skip" data-v="60">+1 小時</button><button class="btn" data-a="skip" data-v="1440">+1 天</button><button class="btn" data-a="reset">全部重來</button>
+    </div>
+    <h2>可以這樣試</h2>
+    <ol class="steps">
+      <li><span><b>開始前提醒</b>排程開始前 10 分鐘和 1 分鐘各通知一次。按「帶我試」後再按 +10 分。</span><button class="btn g" data-a="demo" data-v="remind">帶我試</button></li>
+      <li><span><b>限制打開次數</b>X 一天只能開 2 次。離開超過 1 分鐘再開，就算下一次。</span><button class="btn g" data-a="demo" data-v="opens">帶我試</button></li>
+      <li><span><b>整機鎖定</b>除了電話和允許的 App，其他都打不開。</span><button class="btn g" data-a="demo" data-v="phone">帶我試</button></li>
+      <li><span><b>擋論壇</b>點「帶我試」，再按 +10 分用完額度，X 就會被擋。</span><button class="btn g" data-a="demo" data-v="allow">帶我試</button></li>
+      <li><span><b>擋成人網站</b>瀏覽器打開網址時會出現封鎖畫面。</span><button class="btn g" data-a="demo" data-v="adult">帶我試</button></li>
+      <li><span><b>晚間排程</b>每晚 22:30 到隔天 07:00，快轉到 22:30 會自動上鎖。</span><button class="btn g" data-a="demo" data-v="night">帶我試</button></li>
+      <li><span><b>忍不住想解鎖</b>專注中按「放棄」，要先打完一串隨機文字。</span><button class="btn g" data-a="demo" data-v="unlock">帶我試</button></li>
+    </ol>
+  </aside>
+</div>
+<script>
+'use strict';
+const I={timer:'<circle cx="12" cy="14" r="8"/><path d="M12 14V9M9 2h6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',block:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',play:'<path d="m8 5 11 7-11 7z"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="1"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',right:'<path d="m9 5 7 7-7 7"/>',back:'<path d="m15 4-8 8 8 8"/>',pick:'<path d="m8 9 4-4 4 4M8 15l4 4 4-4"/>',check:'<path d="m4 12 6 6L20 6"/>',pen:'<path d="m4 20 1-5L16 4l4 4L9 19z"/>',inf:'<path d="M12 12c-2-3-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1 6-4s4-4 6-4a4 4 0 0 1 0 8c-2 0-4-1-6-4"/>',hour:'<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',open:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',keyb:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',key:'<circle cx="8" cy="14" r="4"/><path d="m11 11 9-9M17 5l3 3"/>',bell:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M4 4 2 6M20 4l2 2"/>',music:'<circle cx="7" cy="18" r="3"/><path d="M10 18V4l9 2v5"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/>',call:'<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',shield:'<path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6z"/>',warn:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16h.01"/>',adult:'<path d="M7 13V6a1.5 1.5 0 0 1 3 0v5V4a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7c-3 0-4-2-6-6"/>',minus:'<circle cx="12" cy="12" r="10" fill="#ff3b30" stroke="none"/><path stroke="#fff" d="M8 12h8"/>',addc:'<circle cx="12" cy="12" r="10" fill="#34c759" stroke="none"/><path stroke="#fff" d="M8 12h8M12 8v8"/>',seal:'<path d="m5 12 5 5 9-10"/>'};
+const LEAF='<svg viewBox="0 0 1024 1024" aria-hidden="true" style="width:100%;height:100%;stroke:none"> <defs> <linearGradient id="a-full-paper" x1="0" y1="0" x2="1" y2="1"> <stop offset="0" stop-color="#fcfef9"/> <stop offset="1" stop-color="#e6f3e6"/> </linearGradient> </defs> <path d="M0 0H1024V1024H0Z" fill="url(#a-full-paper)"/> <defs> <linearGradient id="a-full-leaf" gradientUnits="userSpaceOnUse" x1="400" y1="580" x2="670" y2="358"> <stop offset="0" stop-color="#258450"/> <stop offset="0.55" stop-color="#42a256"/> <stop offset="1" stop-color="#81bf59"/> </linearGradient> <linearGradient id="a-full-lit" gradientUnits="userSpaceOnUse" x1="385" y1="602" x2="611" y2="337"> <stop offset="0" stop-color="#399b52"/> <stop offset="0.62" stop-color="#77bf60"/> <stop offset="1" stop-color="#a9d77c"/> </linearGradient> <linearGradient id="a-full-vein" gradientUnits="userSpaceOnUse" x1="320" y1="688" x2="704" y2="346"> <stop offset="0" stop-color="#287945"/> <stop offset="0.23" stop-color="#428e49"/> <stop offset="0.58" stop-color="#b6de89"/> <stop offset="1" stop-color="#dcf1b0"/> </linearGradient> </defs> <path fill="url(#a-full-leaf)" d="M375 627C335 548 370 466 451 410C521 361 619 365 724 329C714 431 694 533 635 598C565 671 450 673 375 627Z"/> <path fill="url(#a-full-lit)" d="M375 627C335 548 370 466 451 410C521 361 619 365 724 329C651 416 561 504 475 561C428 592 395 610 375 627Z"/> <path fill="url(#a-full-vein)" d="M306 692C335 661 386 622 470 555C556 488 641 417 710 344C648 425 563 502 480 569C402 632 350 671 319 704C313 710 300 699 306 692Z"/> </svg>';
+const ic=(n,c='')=>`<svg viewBox="0 0 24 24" class="${c}" aria-hidden="true">${I[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const two=n=>String(n).padStart(2,'0'), hm=t=>{const d=new Date(t);return two(d.getHours())+':'+two(d.getMinutes())};
+const MIN=60000, DAY='一二三四五六日';
+const LOCKS={none:['隨時可以解鎖','open'],delay:['等待後解鎖','hour'],text:['輸入隨機文字','keyb'],password:['輸入密碼','key'],strict:['時間到才解鎖','lock']}, ORDER=Object.keys(LOCKS);
+// 與 lib/models/block_presets.dart 相同的常用服務；app 是模擬手機上的對應 App
+const PRESETS=[['X',['x.com','twitter.com','t.co'],'x'],['PTT',['ptt.cc','pttweb.cc','moptt.tw','disp.cc'],'ptt'],['NGA',['nga.cn','ngabbs.com','nga.178.com'],'nga'],['巴哈姆特',['gamer.com.tw'],'baha'],['Dcard',['dcard.tw']],['Reddit',['reddit.com','redd.it']],['Threads',['threads.net','threads.com']],['Instagram',['instagram.com']],['Facebook',['facebook.com','fb.com']],['YouTube',['youtube.com','youtu.be'],'yt'],['TikTok',['tiktok.com']]];
+const ADULT=['porn','xvideos','xnxx','xhamster','hentai','missav','jable.tv','javdb','onlyfans','nsfw'];
+const APPS={x:'X',ptt:'PTT',nga:'NGA',baha:'巴哈姆特',yt:'YouTube',line:'LINE',msg:'訊息',map:'地圖',tel:'電話'};
+const ESSENTIAL=['tel'];
+let S,U;
+function reset(){
+  S={now:new Date(2026,11,23,21,0).getTime(),dur:1800,pomo:true,alarm:false,music:false,lock:'none',phone:false,allow:['msg','line','map'],active:'1',session:null,guard:false,delay:10,len:60,pw:null,waits:{},used:{},opens:{},seen:{},msg:'',pwReset:null,ringing:false,
+    lists:[{id:'1',name:'新封鎖清單1',apps:[],sites:[],adult:false,on:false,lock:'none',mins:0,opens:0}],scheds:[]};
+  U={app:null,tab:'focus',page:null,edit:null,over:null,toast:null,url:'',blocked:null,q:'',freed:null,note:null};
+}
+/* ---------- 封鎖判斷，對應 BlockRules.kt ---------- */
+function siteHit(rule,url){
+  const a=url.toLowerCase().replace(/^.*?:\/\//,'');
+  if(!rule.includes('.'))return a.includes(rule);
+  const host=a.split(/[/?#:]/)[0],[rh,...rp]=rule.split('/');
+  if(host!==rh&&!host.endsWith('.'+rh))return false;
+  if(!rp.length)return true;
+  const p=(a.split('/').slice(1).join('/')).split(/[?#]/)[0],r=rp.join('/');
+  return p===r||p.startsWith(r+'/');
+}
+const list=id=>S.lists.find(l=>l.id===id), resolve=id=>list(id)||list(S.active);
+const sites=l=>l.adult?[...l.sites,...ADULT]:l.sites;
+const shut=(allow,app)=>!ESSENTIAL.includes(app)&&!allow.includes(app);
+const hit=(l,app,url)=>l.apps.includes(app)||(!!url&&sites(l).some(r=>siteHit(r,url)));
+function windowEnd(s,now=S.now){
+  if(now<(s.skip||0))return null;
+  for(const ago of[0,1]){
+    const d=new Date(now);d.setDate(d.getDate()-ago);d.setHours(Math.floor(s.start/60),s.start%60,0,0);
+    const wd=(d.getDay()+6)%7+1,e=d.getTime()+s.len*MIN;
+    if(s.days.includes(wd)&&now>=d.getTime()&&now<e)return e;
+  }
+  return null;
+}
+const limits=l=>l.mins>0||l.opens>0,isOpen=l=>S.seen[l.id]!=null&&S.now-S.seen[l.id]<MIN;
+const usable=l=>limits(l)&&(!l.mins||(S.used[l.id]||0)<l.mins*60)&&(!l.opens||isOpen(l)||(S.opens[l.id]||0)<l.opens);
+const looser=(l,m,o)=>{if(!m&&!o)return false;if(!limits(l))return true;const more=(v,c)=>c&&(!v||v>c);return!!(more(m,l.mins)||more(o,l.opens))};
+const span=s=>{const e=(s.start+s.len)%1440;return`${two(s.start/60|0)}:${two(s.start%60)} – ${two(e/60|0)}:${two(e%60)}`};
+const schedName=s=>`${span(s)} · ${s.phone?'整機鎖定':resolve(s.list).name}`;
+function nextStart(s){for(let d=0;d<8;d++){const x=new Date(S.now);x.setDate(x.getDate()+d);x.setHours(s.start/60|0,s.start%60,0,0);const t=x.getTime();if(s.days.includes((x.getDay()+6)%7+1)&&t>S.now&&t>=(s.skip||0))return t}return null}
+function findBlock(app,url){
+  const ends=[],q=S.session;
+  if(q&&!q.rest&&(hit(q,app,url)||(q.allow&&shut(q.allow,app))))ends.push([q.pomoEnd&&rests(q)?q.pomoEnd:q.end,q.allow?'整機鎖定':(list(q.list)||{}).name||'']);
+  for(const s of S.scheds){if(!s.on||(q&&q.sched===s.id))continue;const e=windowEnd(s);if(e&&(hit(resolve(s.list),app,url)||(s.phone&&shut(S.allow,app))))ends.push([e,schedName(s)])}
+  const al=S.lists.filter(l=>l.on&&hit(l,app,url)&&!usable(l));
+  if(al.length){const l=al.find(l=>!limits(l))||al[0];return{why:limits(l)?'今天的額度已用完':'全天封鎖',src:l.name}}
+  if(!ends.length)return null;
+  const[e,src]=ends.reduce((a,b)=>b[0]>a[0]?b:a),same=new Date(e).toDateString()===new Date(S.now).toDateString();
+  return{why:`到 ${same?'':`${new Date(e).getMonth()+1}/${new Date(e).getDate()} `}${hm(e)} 為止`,src};
+}
+/* ---------- 專注，對應 focus_session.dart ---------- */
+const rests=q=>q.pomoEnd<q.end&&(!q.deadline||q.pomoEnd+5*MIN<q.deadline);
+function begin(sec,lock,l,sched,phone,pomo=S.pomo){
+  S.ringing=false;
+  S.session={end:S.now+sec*1000,plan:sec,lock,sched:sched||null,deadline:sched?S.now+sec*1000:null,pomoEnd:pomo?S.now+25*MIN:null,rest:false,saved:0,allow:phone?[...S.allow]:null,list:l.id,apps:[...l.apps],sites:[...sites(l)]};
+}
+function advance(){
+  for(const q=S.session;q;){
+    if(!q.rest){
+      if(q.pomoEnd&&S.now>=q.pomoEnd&&rests(q)){q.saved=q.end-q.pomoEnd;q.rest=true;q.end=q.pomoEnd+5*MIN;q.pomoEnd=null;continue}
+      if(S.now>=q.end){S.session=null;S.ringing=S.alarm}
+      return;
+    }
+    if(S.now<q.end)return;
+    const e=q.end;q.rest=false;q.end=q.deadline||e+q.saved;q.pomoEnd=e+25*MIN;
+  }
+}
+function step(ms){
+  const day=new Date(S.now).toDateString();
+  const app=U.app&&U.app!=='focus'&&!U.blocked?U.app:null,url=app==='web'?U.url:null;
+  if(app)for(const l of S.lists)if(l.on&&limits(l)&&hit(l,app,url)){if(!isOpen(l))S.opens[l.id]=(S.opens[l.id]||0)+1;S.seen[l.id]=S.now;S.used[l.id]=(S.used[l.id]||0)+ms/1000}
+  const due=S.scheds.filter(s=>s.on).map(s=>[s,nextStart(s)]).filter(x=>x[1]);
+  S.now+=ms;
+  for(const[s,t]of due)for(const m of[10,1])if(S.now>=t-m*MIN&&S.now-ms<t-m*MIN)U.note={t:`${m} 分鐘後開始封鎖`,s:schedName(s),at:S.now};
+  if(U.note&&S.now-U.note.at>=5*MIN)U.note=null;
+  if(new Date(S.now).toDateString()!==day){S.used={};S.opens={}}
+  advance();
+  if(!S.session){const s=S.scheds.find(s=>s.on&&windowEnd(s));if(s)begin((windowEnd(s)-S.now)/1000,s.lock,resolve(s.list),s.id,s.phone,!!s.pomo)}
+  if(app){const b=findBlock(app,url);if(b)U.blocked={...b,name:app==='web'?url.split('/')[0]:APPS[app],web:app==='web'}}
+}
+const sig=()=>JSON.stringify([!!S.session,S.session&&S.session.rest,S.ringing,U.blocked,U.note]);
+function skip(mins){const b=sig();for(let i=0;i<mins*6;i++)step(10000);render()}
+/* ---------- 解鎖 ---------- */
+const strongest=a=>a.reduce((x,y)=>ORDER.indexOf(y)>ORDER.indexOf(x)?y:x,'none');
+const sessionLock=q=>!q.rest||q.sched?q.lock:'none';
+const running=()=>S.scheds.filter(s=>s.on&&windowEnd(s));
+const listLock=id=>strongest([list(id).on?list(id).lock:'none',...running().filter(s=>resolve(s.list).id===id).map(s=>s.lock)]);
+const anyLock=()=>strongest([S.session?sessionLock(S.session):'none',...S.lists.filter(l=>l.on).map(l=>l.lock),...running().map(s=>s.lock)]);
+function unlock(mode,id,then){
+  if(mode==='none'||(mode==='password'&&!S.pw)){then();return render()}
+  if(mode==='strict')return toast('時間到之前不能解鎖');
+  U.over={k:'unlock',mode,id,then,code:Array.from({length:S.len},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join(''),typed:''};render();
+}
+const ready=id=>{const r=S.waits[id];return r&&S.now<=r+10*MIN?r:null};
+function toast(t){U.toast=t;render();clearTimeout(toast.t);toast.t=setTimeout(()=>{U.toast=null;render()},2200)}
+function pickLock(cur,modes,then){U.over={k:'pick',opts:modes.map(m=>({v:m,label:LOCKS[m][0],icon:LOCKS[m][1],sub:lockSub(m)})),cur,then:m=>{if(m==='password'&&!S.pw)U.over={k:'setpw',then:()=>then(m)};else then(m)}};render()}
+const pickScope=(cur,then)=>{U.over={k:'pick',opts:[{v:false,label:'只擋名單',icon:'block',sub:'其他 App 照常使用'},{v:true,label:'整機鎖定',icon:'phone',sub:'只能開允許的 App'}],cur,then};render()};
+const lockSub=m=>m==='delay'?`先等 ${S.delay} 分鐘`:m==='text'?`打完 ${S.len} 個字元`:'';
+const pickNum=(nums,unit,cur,then,zero='不開放')=>{U.over={k:'pick',opts:nums.map(n=>({v:n,label:n===0?zero:`${n} ${unit}`})),cur,then};render()};
+/* ---------- 畫面 ---------- */
+const TONE={phone:'blk',call:'ok',okshield:'ok',seal:'ok',warn:'warnt',timer:'time',cal:'time',hour:'time',inf:'blk',block:'blk',adult:'blk',bell:'snd',music:'snd',open:'lk',lock:'lk',keyb:'lk',key:'lk',shield:'lk'};
+const tile=(i,c='')=>`<span class="tile ${TONE[i]||''} ${c}">${ic(i==='okshield'?'shield':i)}</span>`;
+const row=(o)=>{const tag=o.a?'button':'div';return `<${tag} class="row" ${o.a?`data-a="${o.a}" data-v="${esc(o.v??'')}"`:''}>${o.i?tile(o.i):''}<span class="t">${esc(o.t)}${o.s?`<small>${esc(o.s)}</small>`:''}</span>${o.r||''}</${tag}>`};
+const sw=(on,a,v,label,cls='')=>`<button class="sw ${cls} ${on?'on':''}" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}" data-a="${a}" data-v="${esc(v??'')}"><i></i></button>`;
+const swRow=(i,t,on,a,v,s)=>row({i,t,s,r:sw(on,a,v,t)});
+const sum=l=>[`${l.apps.length} 個 App`,`${l.sites.length} 個網站`,l.adult&&'成人網站',l.on&&'全天封鎖'].filter(Boolean).join(' · ');
+const clockText=s=>{s=Math.max(0,Math.ceil(s));const m=two(Math.floor(s/60)%60)+':'+two(s%60);return s<3600?m:Math.floor(s/3600)+':'+m};
+const left=()=>S.session?(S.session.end-S.now)/1000:S.dur;
+function ticks(){
+  const q=S.session,f=q?Math.min(1,left()/(q.rest?300:q.plan)):1,[a,b]=q?(q.rest?['#ff9500','#ffcc00']:['#34c759','#7be07b']):['#007aff','#5ac8fa'],L=2*Math.PI*113;
+  return `<defs><linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><g fill="none" stroke-width="24"><circle cx="126" cy="126" r="113" stroke="${a}" stroke-opacity=".16"/>${f>0?`<path d="M126 13a113 113 0 1 1-.01 0" stroke="url(#g)" stroke-dasharray="${L*f} ${L}"/>`:''}</g>`}
+function focusTab(){
+  const q=S.session,l=list(S.active),lock=q?sessionLock(q):'none',txt=clockText(left());
+  return `<div class="scroll" data-k="focus"><div class="big1"><h1>專注</h1><button class="link" data-a="settings">${ic('gear')}設定</button></div><div class="panel tcard">
+  <button class="dial" ${q?'disabled':'data-a="dur"'} aria-label="專注時間"><svg viewBox="0 0 252 252" id="ticks">${ticks()}</svg><div>${q?(q.rest?'休息中...':'專注模式運行中'):'準備好專注了嗎？'}<strong id="left" class="${txt.length>5?'long':''}">${txt}</strong>${q?'&nbsp;':'<em>修改專注時間</em>'}</div></button>
+  ${!q?`<button class="btn big g" data-a="start">${ic('play')}開始專注</button>`:lock==='strict'?`<button class="btn big" data-a="giveup">${ic('lock')}時間到才解鎖</button>`:`<button class="btn big r" data-a="giveup">${ic(lock==='none'?'stop':LOCKS[lock][1])}放棄</button>`}
+  </div><div class="panel">${q?'':row({i:S.phone?'phone':'block',t:'封鎖範圍',s:S.phone?'整機鎖定':'只擋名單',a:'scope',r:ic('pick','mut')})+(S.phone?row({i:'okshield',t:'允許的 App',s:`已選 ${S.allow.length} 個`,a:'allowed',r:ic('right','mut')}):'')+row({i:'block',t:l.name,s:sum(l),a:'pickList',r:ic('pick','mut')})+swRow('timer','番茄鐘模式',S.pomo,'tog','pomo')+row({i:LOCKS[S.lock][1],t:'解鎖方式',s:lockSub(S.lock)||LOCKS[S.lock][0],a:'pickSLock',r:ic('pick','mut')})}${swRow('bell','開啟鬧鐘',S.alarm,'tog','alarm')}</div>
+  <div class="panel">${swRow('music','音樂播放選項',S.music,'tog','music')}${S.music?row({i:'music',t:'音樂清單',s:'模擬器不播放音樂'}):''}</div></div>`;
+}
+function schedTab(){
+  return `<div class="scroll" data-k="sched"><div class="big1"><h1>排程</h1></div>${S.scheds.length?'':'<p style="text-align:center;padding:40px 0">還沒有排程</p>'}${S.scheds.map(s=>{const l=list(s.list),e=(s.start+s.len)%1440;
+    return `<div class="panel ${s.warn?'warn':''}"><div class="card"><div class="top"><b>${two(s.start/60|0)}:${two(s.start%60)} – ${two(e/60|0)}:${two(e%60)}</b>${sw(s.on,'schedOn',s.id,'啟用排程')}<button class="ic red" data-a="schedDel" data-v="${s.id}" title="刪除" aria-label="刪除排程">${ic('trash')}</button></div>
+    <div class="meta"><span style="flex:1">${s.days.map(d=>DAY[d-1]).join(' ')} · ${s.len>=60?`${s.len/60|0} 小時 `:''}${s.len%60?`${s.len%60} 分`:''}${s.on?'':' · 已停用'}</span><button class="link" style="padding:0 12px" data-a="schedEdit" data-v="${s.id}">編輯</button></div>${s.phone?`<div class="meta">${tile('phone','s')}整機鎖定</div>`:''}<div class="meta">${tile('block','s')}${esc(l?l.name:'預設（當前使用中）')}</div><div class="meta">${tile(LOCKS[s.lock][1],'s')}${LOCKS[s.lock][0]}</div>${s.warn?`<div class="meta red">${tile('warn','s')}封鎖名單已變更</div>`:''}</div></div>`}).join('')}</div>
+    <div class="foot"><button class="btn big g" data-a="schedNew">${ic('plus')}新增排程</button></div>`;
+}
+function listsTab(){
+  const can=S.lists.length>1&&!S.session;
+  return `<div class="scroll" data-k="lists"><div class="big1"><h1>封鎖名單</h1></div><div class="panel">${S.lists.map(l=>`<div class="row" style="padding:0 6px 0 0"><button class="row" style="border:0" data-a="edit" data-v="${l.id}">${tile(l.adult&&!l.sites.length?'adult':'block')}<span class="t">${esc(l.name)}<small>${sum(l)}${S.scheds.some(s=>s.list===l.id)?' · 排程使用中':''}</small></span>${can?'':ic('right','mut')}</button>${can?`<button class="ic red" data-a="listDel" data-v="${l.id}" title="刪除" aria-label="刪除名單">${ic('trash')}</button>`:''}</div>`).join('')}</div></div>
+  <div class="foot"><button class="btn big g" data-a="listNew">${ic('plus')}新增封鎖名單</button></div>`;
+}
+const head=t=>`<div class="head"><button class="ic" data-a="back" title="返回" aria-label="返回">${ic('back','blue')}</button><span class="c">${esc(t)}</span></div>`;
+function editor(){
+  const l=list(U.edit),has=p=>hasPreset(l,p);
+  const apps=Object.entries(APPS).filter(([,n])=>n.toLowerCase().includes(U.q.toLowerCase()));
+  return head(`${l.apps.length} 個 App · ${l.sites.length} 個網站`)+`<div class="scroll" data-k="edit"><input type="text" class="name" data-i="name" value="${esc(l.name)}" aria-label="名單名稱">
+  <div class="panel">${swRow('inf','全天封鎖',l.on,'lOn','','整天都擋，不看排程時間')}${l.on?row({i:'hour',t:'每日可用時間',s:l.mins?`今天已用 ${Math.ceil((S.used[l.id]||0)/60)} / ${l.mins} 分`:l.opens?'不限時間':'不開放',a:'lMins',r:ic('pick','mut')})+row({i:'timer',t:'每日可開次數',s:l.opens?`今天已開 ${S.opens[l.id]||0} / ${l.opens} 次`:l.mins?'不限次數':'不開放',a:'lOpens',r:ic('pick','mut')})+row({i:LOCKS[l.lock][1],t:'解鎖方式',s:lockSub(l.lock)||LOCKS[l.lock][0],a:'lLock',r:ic('pick','mut')}):''}</div>
+  <h2>快速加入</h2><div class="chips">${PRESETS.map((p,i)=>`<button class="chip ${has(p)?'on':''}" aria-pressed="${has(p)}" data-a="preset" data-v="${i}">${ic(has(p)?'check':'plus')}${p[0]}</button>`).join('')}</div>
+  <h2>網站</h2><div class="panel">${swRow('adult','成人網站',l.adult,'lAdult')}<div class="row" style="padding:4px 8px 4px 0"><input type="text" id="site" data-enter="siteAdd" placeholder="輸入網址或關鍵字" aria-label="輸入網址或關鍵字"><button class="ic" data-a="siteAdd" title="加入" aria-label="加入">${ic('addc')}</button></div>${l.sites.map(s=>row({t:s,r:`<button class="ic" data-a="siteDel" data-v="${esc(s)}" title="刪除" aria-label="刪除 ${esc(s)}">${ic('minus')}</button>`})).join('')}</div>
+  <h2>App</h2><input type="text" data-i="q" value="${esc(U.q)}" placeholder="搜尋 App" aria-label="搜尋 App"><div style="height:12px"></div><div class="panel" id="applist">${appRows(l,apps)}</div></div>`;
+}
+const appRows=(l,apps)=>apps.map(([k,n])=>row({t:n,r:sw(l.apps.includes(k),'lApp',k,n,'block')})).join('')||row({t:'找不到 App'});
+const settings=()=>head('設定')+`<div class="scroll" data-k="set"><h2>權限設定</h2><div class="panel">${['無障礙|封鎖網站與 App','顯示在其他應用程式上層|顯示封鎖畫面','使用記錄存取|備用的 App 偵測','電池不受限制|在背景持續封鎖'].map(x=>row({t:x.split('|')[0],s:x.split('|')[1],r:'<span class="green">已開啟</span>'})).join('')}</div>
+  <h2>解鎖方式</h2><div class="panel">${row({i:'hour',t:'等待時間',s:S.delay+' 分',a:'setDelay',r:ic('pick','mut')})}${row({i:'keyb',t:'隨機文字長度',s:S.len+' 個字元',a:'setLen',r:ic('pick','mut')})}${row({i:'key',t:'設定解鎖密碼',s:S.pw?'已設定':'未設定',a:'setPw',r:ic('right','mut')})}${swRow('shield','上鎖時防止關閉或移除',S.guard,'guard')}${row({t:'',s:'上鎖期間，會自動關掉能停用或移除本 App 的系統頁面。'})}</div><h2>封鎖畫面</h2><div class="panel">${row({i:'keyb',t:'給自己的話',s:S.msg||'未設定',a:'msg',r:ic('right','mut')})}</div><h2>備份</h2><div class="panel">${row({t:'備份設定',s:'名單、排程與設定，不含密碼',a:'fake'})}${row({t:'還原備份',s:'會取代目前的設定',a:'fake'})}</div></div>`;
+function overlay(){
+  const o=U.over;if(!o)return'';
+  const dlg=(t,b,acts)=>`<div class="over"><div class="dialog" role="dialog" aria-label="${t}"><h1>${t}</h1>${b}<div class="acts">${acts}</div></div></div>`,cancel='<button class="btn" data-a="close">取消</button>';
+  if(o.k==='pick')return`<div class="over low" data-a="close"><div class="sheet" data-stop><div class="panel">${o.opts.map((p,i)=>row({i:p.icon,t:p.label,s:p.sub,a:'opt',v:i,r:p.v===o.cur?ic('check','blue'):''})).join('')}</div></div></div>`;
+  if(o.k==='setpw')return dlg('設定解鎖密碼','<p></p><input type="text" id="pw" data-i="pw" placeholder="至少 4 個字" aria-label="密碼">',cancel+'<button class="btn g" data-a="pwSave" id="ok" disabled>確認</button>');
+  if(o.k==='msg')return dlg('給自己的話',`<p></p><input type="text" id="msg" maxlength="60" value="${esc(S.msg)}" placeholder="先去喝杯水，再決定要不要看" aria-label="給自己的話">`,cancel+'<button class="btn g" data-a="msgSave">儲存</button>');
+  if(o.k==='wheel')return`<div class="over low"><div class="sheet"><h1>${o.title}</h1><div class="wheels">${o.cols.map(([n,v,u],i)=>`<div class="wheel" tabindex="0" id="w${i}" data-top="${v*38}" aria-label="${u}">${Array.from({length:n},(_,k)=>`<div>${two(k)}${u}</div>`).join('')}</div>`).join('')}</div><div class="pair"><button class="btn" data-a="wheelNo">取消</button><button class="btn g" data-a="wheelOk">確認</button></div></div></div>`;
+  if(o.k==='sure')return dlg('要鎖定整支手機嗎？',`<p>到 ${hm(S.now+S.dur*1000)} 之前無法解除。電話和鬧鐘可以照常使用。</p>`,cancel+'<button class="btn g" data-a="delOk">開始專注</button>');
+  if(o.k==='del')return dlg('封鎖名單使用中',`<p>以下排程正在使用這份名單，刪除後會停用：<br>${o.names.join('<br>')}</p>`,cancel+'<button class="btn r" data-a="delOk">確認</button>');
+  if(o.k==='sched'){const l=list(o.list);return`<div class="over low" data-a="close"><div class="sheet" data-stop><h1>${o.id?'編輯排程':'新增排程'}</h1><div class="panel"><div class="days sub">${[...DAY].map((d,i)=>`<button class="chip ${o.days.includes(i+1)?'on':''}" aria-pressed="${o.days.includes(i+1)}" data-a="day" data-v="${i+1}">${d}</button>`).join('')}</div>${row({i:'timer',t:'開始時間',a:'pickStart',r:`<span class="val">${two(o.start/60|0)}:${two(o.start%60)}</span>`})}${row({i:'hour',t:'持續時間',a:'pickLen',r:`<span class="val">${[o.len>=60&&`${o.len/60|0} 小時`,(o.len%60||!o.len)&&`${o.len%60} 分`].filter(Boolean).join(' ')}</span>`})}</div><div class="panel">${row({i:o.phone?'phone':'block',t:'封鎖範圍',s:o.phone?'整機鎖定':'只擋名單',a:'schedScope',r:ic('pick','mut')})}${row({i:'block',t:'封鎖名單',s:l?l.name:'預設（當前使用中）',a:'schedList',r:ic('pick','mut')})}${row({i:LOCKS[o.lock][1],t:'解鎖方式',s:LOCKS[o.lock][0],a:'schedLock',r:ic('pick','mut')})}${swRow('timer','番茄鐘模式',o.pomo,'schedPomo','','休息的 5 分鐘不封鎖')}</div><button class="btn big g" id="ok" data-a="schedAdd" ${o.days.length&&o.len?'':'disabled'}>${o.id?'儲存':'新增排程'}</button></div></div>`}
+  const go=(dis)=>`${cancel}<button class="btn r" id="ok" data-a="unlockOk" ${dis?'disabled':''}>解鎖</button>`;
+  if(o.mode==='text')return dlg('解鎖',`<p>請照著輸入以下文字：</p><div class="code">${o.code.match(/.{1,5}/g).join(' ')}</div><p></p><input type="text" id="typed" data-i="typed" autocomplete="off" aria-label="輸入文字"><div id="cnt" style="text-align:right;font-size:16px">0 / ${o.code.length}</div>`,`<button class="btn" data-a="autotype">幫我打</button>`+go(true));
+  if(o.mode==='password')return dlg('解鎖','<p>請輸入解鎖密碼。</p><input type="password" id="pwd" data-i="pwd" aria-label="密碼"><div id="cnt" class="red" style="font-size:16px"></div>'+(S.pwReset&&S.now<S.pwReset?`<p>${new Date(S.pwReset).getMonth()+1}/${new Date(S.pwReset).getDate()} ${hm(S.pwReset)} 可以重設密碼。</p>`:`<button class="link" data-a="${S.pwReset?'resetPw':'forgot'}">${S.pwReset?'重設密碼':'忘記密碼？等 24 小時可重設'}</button>`),go(true));
+  const r=ready(o.id);
+  return r?dlg('解鎖',`<p>${hm(r)} 可以解鎖。</p>`,go(S.now<r)):dlg('解鎖',`<p>先等 ${S.delay} 分鐘，時間到後有 10 分鐘可以解鎖。</p>`,cancel+'<button class="btn g" data-a="wait">開始等待</button>');
+}
+function content(){
+  if(U.blocked)return`<div class="blocked">${tile('block')}<h1>${esc(U.blocked.name)} 已封鎖</h1><p>${U.blocked.why}<br>${esc(U.blocked.src||'')}</p>${S.msg?`<div class="say">${esc(S.msg)}</div>`:''}${U.blocked.web?'<button class="btn big g" data-a="newtab">開新分頁</button>':''}<button class="btn big ${U.blocked.web?'':'g'}" data-a="home">離開</button></div>`;
+  if(!U.app)return`<div class="apps">${Object.entries({focus:'focus_on',...APPS,web:'瀏覽器'}).map(([k,n],i)=>`<button data-a="open" data-v="${k}"><b class="${k==='focus'?'me':''}" style="background:${['#fff','#1c1c1e','#5856d6','#a0552d','#30b0c7','#ff3b30','#34c759','#5ac8fa','#ff9500','#34c759','#007aff'][i]}">${k==='focus'?LEAF:n[0]}</b>${n}</button>`).join('')}</div>`;
+  if(U.app==='web')return`<div class="head"><input type="text" id="addr" data-enter="go" value="${esc(U.url)}" placeholder="輸入網址" aria-label="網址列"><button class="btn" data-a="go">前往</button></div><div class="scroll" data-k="web">${U.url?`<h1>${esc(U.url)}</h1><p>這個網站沒有被封鎖。</p>`:''}<h2>點一個網址試試</h2><div class="chips">${['x.com/home','www.ptt.cc/bbs','bbs.nga.cn','forum.gamer.com.tw','missav.example','wikipedia.org'].map(u=>`<button class="chip" data-a="visit" data-v="${u}">${u}</button>`).join('')}</div></div>`;
+  if(U.app!=='focus')return`<div class="scroll" data-k="app"><h1>${APPS[U.app]}</h1><p>這個 App 沒有被封鎖。</p>${'<div class="feed">一則看了就停不下來的貼文</div>'.repeat(8)}</div>`;
+  if(U.edit)return editor();
+  if(U.page==='allowed')return head('允許的 App')+`<div class="scroll" data-k="allow"><div class="panel">${row({i:'call',t:'永遠可用',s:'電話、緊急電話、鬧鐘、focus_on'})}</div><div class="panel">${Object.entries({...APPS,web:'瀏覽器'}).filter(([k])=>!ESSENTIAL.includes(k)).map(([k,n])=>swRow('',n,S.allow.includes(k),'allowTog',k)).join('')}</div></div>`;
+  if(U.page==='settings')return settings();
+  const tabs={focus:['專注','timer',focusTab],sched:['排程','cal',schedTab],lists:['封鎖名單','block',listsTab]};
+  return tabs[U.tab][2]()+(S.ringing?`<div class="row" style="background:var(--surface)">${tile('bell')}<span class="t">鬧鐘響了</span><button class="btn g" data-a="alarmOff">停止鬧鐘</button></div>`:'')+`<nav class="nav">${Object.entries(tabs).map(([k,t])=>`<button class="${k===U.tab?'on':''}" data-a="tab" data-v="${k}"><span>${ic(t[1])}</span>${t[0]}</button>`).join('')}</nav>`;
+}
+const $=id=>document.getElementById(id);
+function render(){
+  const v=$('view'),old=v.querySelector('.scroll'),k=old&&old.dataset.k,top=old?old.scrollTop:0,sh=v.querySelector('.sheet'),st=sh?sh.scrollTop:0;
+  v.innerHTML=content()+overlay()+(U.note?`<button class="note" data-a="noteOff">${tile('timer')}<span class="t">${U.note.t}<small>${esc(U.note.s)}</small></span></button>`:'')+(U.toast?`<div class="toast" role="status">${U.toast}</div>`:'');
+  const n=v.querySelector('.scroll');if(n&&n.dataset.k===k)n.scrollTop=top;
+  v.querySelectorAll('.wheel').forEach(w=>{w.scrollTop=+w.dataset.top});
+  const s=v.querySelector('.sheet');if(s)s.scrollTop=st;
+  clocks();
+}
+function clocks(){
+  const d=new Date(S.now),day='週'+DAY[(d.getDay()+6)%7];
+  $('stime').textContent=hm(S.now);$('sday').textContent=`${d.getMonth()+1}/${d.getDate()} ${day}`;
+  $('clock').textContent=`模擬時間 ${d.getMonth()+1}/${d.getDate()} ${day} ${hm(S.now)}`;
+  if($('left')){$('left').textContent=clockText(left());$('ticks').innerHTML=ticks()}
+}
+const setUrl=u=>{const s=u.trim().toLowerCase().replace(/^\w+:\/\//,'');if(!s)return;U.url=s;const b=findBlock('web',s);U.blocked=b?{...b,name:s.split('/')[0],web:!findBlock('web',null)}:null;render()};
+const loosen=fn=>{const k=listLock(U.edit);if(U.freed&&U.freed.k===k&&S.now-U.freed.at<5*MIN){fn(list(U.edit));return render()}unlock(k,U.edit,()=>{U.freed={k,at:S.now};fn(list(U.edit))})};
+const tighten=fn=>{fn(list(U.edit));grow();render()};
+const guarded=fn=>unlock(anyLock(),'settings',fn);
+const schedUnlock=(s,fn)=>{if(!s.on||!windowEnd(s)){fn();return render()}unlock(s.lock,s.id,()=>{fn();if(S.session&&S.session.sched===s.id)S.session=null})};
+function normSite(x){x=x.trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//,'').replace(/^(www|m|mobile)\.(?=[^/]*\.)/,'').replace(/[?#].*$/,'').replace(/\/+$/,'');return!x||/\s/.test(x)||(!x.includes('.')&&x.length<3)?null:x}
+const newList=()=>{let i=1;while(S.lists.some(l=>l.name==='新封鎖清單'+i))i++;const l={id:String(Date.now()+Math.random()),name:'新封鎖清單'+i,apps:[],sites:[],adult:false,on:false,lock:'none',mins:0,opens:0};S.lists.push(l);return l};
+const hasPreset=(l,p)=>p[1].every(s=>l.sites.includes(s))&&(!p[2]||l.apps.includes(p[2]));
+const grow=()=>{const q=S.session,l=q&&list(q.list);if(l){q.apps=[...new Set([...q.apps,...l.apps])];q.sites=[...new Set([...q.sites,...sites(l)])]}};
+const addPreset=(l,p)=>{l.sites=[...new Set([...l.sites,...p[1]])];if(p[2])l.apps=[...new Set([...l.apps,p[2]])]};
+const A={
+  home(){U.app=null;U.blocked=null;U.over=null},
+  open(v){U.over=null;U.app=v;U.url=v==='web'?'':U.url;const b=v==='focus'?null:findBlock(v,null);U.blocked=b?{...b,name:APPS[v]||'瀏覽器'}:null},
+  newtab(){U.blocked=null;U.app='web';U.url=''},visit:setUrl,go(){setUrl($('addr').value)},
+  tab(v){U.tab=v},settings(){U.page='settings'},back(){U.edit=null;U.page=null;U.q=''},close(){U.over=null},alarmOff(){S.ringing=false},
+  skip(v){skip(+v)},reset,
+  tog(v){S[v]=!S[v]},start(){const go=()=>begin(S.dur,S.lock,list(S.active),null,S.phone);S.phone&&S.lock==='strict'?U.over={k:'sure',then:go}:go()},
+  scope(){pickScope(S.phone,v=>{S.phone=v})},schedScope(){const o=U.over;pickScope(o.phone,v=>{o.phone=v;U.over=o})},allowed(){U.page='allowed'},
+  allowTog(v){if(S.allow.includes(v)){S.allow=S.allow.filter(a=>a!==v);return}unlock(strongest(running().filter(s=>s.phone).map(s=>s.lock)),'allowed',()=>{S.allow.push(v)})},
+  giveup(){const q=S.session;unlock(sessionLock(q),'session',()=>{if(S.session!==q)return;if(q.sched){const s=S.scheds.find(s=>s.id===q.sched);if(s)s.skip=windowEnd(s)||0}S.session=null})},
+  wheelNo(){U.over=U.over.back},wheelOk(){const o=U.over,v=o.cols.map((_,i)=>Math.round($('w'+i).scrollTop/38));U.over=o.back;o.then(v)},
+  dur(){U.over={k:'wheel',back:null,title:'設定專注時間',cols:[[24,S.dur/3600|0,'時'],[60,(S.dur/60|0)%60,'分'],[60,S.dur%60,'秒']],then:([h,m,s])=>{const t=h*3600+m*60+s;if(t)S.dur=t}}},
+  pickStart(){const o=U.over;U.over={k:'wheel',back:o,title:'開始時間',cols:[[24,o.start/60|0,'時'],[60,o.start%60,'分']],then:([h,m])=>{o.start=h*60+m}}},
+  pickLen(){const o=U.over;U.over={k:'wheel',back:o,title:'持續時間',cols:[[24,o.len/60|0,'時'],[60,o.len%60,'分']],then:([h,m])=>{o.len=h*60+m}}},
+  schedList(){const o=U.over;U.over={k:'pick',opts:[{v:'',label:'預設（當前使用中）'},...S.lists.map(l=>({v:l.id,label:l.name}))],cur:o.list,then:v=>{o.list=v;U.over=o}}},
+  pickList(){U.over={k:'pick',opts:S.lists.map(l=>({v:l.id,label:l.name})),cur:S.active,then:v=>unlock(strongest(running().filter(s=>!list(s.list)).map(s=>s.lock)),'default',()=>{S.active=v})}},
+  pickSLock(){pickLock(S.lock,ORDER,m=>{S.lock=m})},
+  opt(i){const o=U.over;U.over=null;o.then(o.opts[i].v)},
+  unlockOk(){const o=U.over;if(o.mode==='password'&&$('pwd').value!==S.pw){$('cnt').textContent='密碼不對';return false}if(o.mode==='password')S.pwReset=null;delete S.waits[o.id];U.over=null;o.then()},
+  autotype(){const e=$('typed');e.value=U.over.code;e.dispatchEvent(new Event('input',{bubbles:true}));return false},
+  wait(){S.waits[U.over.id]=S.now+S.delay*MIN},
+  pwSave(){S.pw=$('pw').value;const o=U.over;U.over=null;S.pwReset=null;if(o.then)o.then()},
+  edit(v){U.edit=v;U.freed=null},listNew(){U.edit=newList().id;U.freed=null},
+  listDel(v){unlock(listLock(v),v,()=>{const n=S.scheds.filter(s=>s.list===v),del=()=>{n.forEach(s=>{s.on=false;s.warn=true});S.lists=S.lists.filter(l=>l.id!==v);if(S.active===v)S.active=S.lists[0].id};n.length?U.over={k:'del',names:n.map(s=>`${two(s.start/60|0)}:${two(s.start%60)}`),then:del}:del()})},
+  delOk(){const o=U.over;U.over=null;o.then()},
+  lOn(){list(U.edit).on?loosen(l=>{l.on=false}):tighten(l=>{l.on=true})},
+  lMins(){const l=list(U.edit);pickNum([0,5,10,15,30,45,60,90,120],'分',l.mins,n=>(looser(l,n,l.opens)?loosen:tighten)(l=>{l.mins=n}),l.opens?'不限時間':'不開放')},
+  lOpens(){const l=list(U.edit);pickNum([0,1,2,3,5,10,15,20],'次',l.opens,n=>(looser(l,l.mins,n)?loosen:tighten)(l=>{l.opens=n}),l.mins?'不限次數':'不開放')},
+  noteOff(){U.note=null},msg(){U.over={k:'msg'}},msgSave(){S.msg=$('msg').value.trim();U.over=null},fake(){toast('模擬器不會真的存檔')},
+  forgot(){S.pwReset=S.now+1440*MIN},resetPw(){const o=U.over;U.over={k:'setpw',then:()=>{U.over=o}}},
+  schedPomo(){U.over.pomo=!U.over.pomo},
+  lLock(){const l=list(U.edit);pickLock(l.lock,ORDER.filter(m=>m!=='strict'),m=>loosen(l=>{l.lock=m}))},
+  lAdult(){list(U.edit).adult?loosen(l=>{l.adult=false}):tighten(l=>{l.adult=true})},
+  lApp(v){list(U.edit).apps.includes(v)?loosen(l=>{l.apps=l.apps.filter(a=>a!==v)}):tighten(l=>{l.apps.push(v)})},
+  preset(i){const p=PRESETS[i];hasPreset(list(U.edit),p)?loosen(l=>{l.sites=l.sites.filter(s=>!p[1].includes(s));l.apps=l.apps.filter(a=>a!==p[2])}):tighten(l=>addPreset(l,p))},
+  siteAdd(){const s=normSite($('site').value);if(s)tighten(l=>{if(!l.sites.includes(s))l.sites.push(s)})},siteDel(v){loosen(l=>{l.sites=l.sites.filter(s=>s!==v)})},
+  schedEdit(v){const s=S.scheds.find(s=>s.id===v),go=()=>{U.over={k:'sched',id:v,days:[...s.days],start:s.start,len:s.len,phone:!!s.phone,pomo:!!s.pomo,list:s.list||'',lock:s.lock}};s.on&&windowEnd(s)?unlock(s.lock,s.id,go):go()},
+  schedNew(){U.over={k:'sched',days:[],start:480,len:60,phone:false,pomo:false,list:'',lock:'strict'}},
+  day(v){const d=U.over.days;d.includes(+v)?d.splice(d.indexOf(+v),1):d.push(+v)},
+  schedLock(){const o=U.over;pickLock(o.lock,ORDER,m=>{o.lock=m;U.over=o})},
+  schedAdd(){const o=U.over,old=S.scheds.find(s=>s.id===o.id),n={id:o.id||String(Date.now()),days:o.days.sort(),start:o.start,len:o.len,list:o.list||null,lock:o.lock,phone:o.phone,pomo:o.pomo,on:old?old.on:true};if(old){S.scheds[S.scheds.indexOf(old)]=n;if(S.session&&S.session.sched===o.id)S.session=null}else S.scheds.push(n);U.over=null;step(0)},
+  schedOn(v){const s=S.scheds.find(s=>s.id===v);s.on?schedUnlock(s,()=>{s.on=false}):(s.on=true,s.warn=false,step(0))},
+  schedDel(v){const s=S.scheds.find(s=>s.id===v);schedUnlock(s,()=>{S.scheds=S.scheds.filter(x=>x!==s)})},
+  setDelay(){guarded(()=>pickNum([5,10,30,60],'分',S.delay,n=>{S.delay=n}))},setLen(){guarded(()=>pickNum([30,60,120,240],'個字元',S.len,n=>{S.len=n}))},
+  setPw(){guarded(()=>unlock('password','password',()=>{U.over={k:'setpw'}}))},
+  guard(){S.guard?guarded(()=>{S.guard=false}):(S.guard=true)},
+  demo(v){
+    reset();const l=S.lists[0];
+    if(v==='allow'){l.name='論壇';PRESETS.slice(0,4).forEach(p=>addPreset(l,p));l.on=true;l.mins=10;l.lock='text';A.open('x')}
+    if(v==='adult'){l.name='成人內容';l.adult=true;l.on=true;l.lock='text';U.app='web';setUrl('missav.example')}
+    if(v==='night'){l.name='晚上不看';PRESETS.slice(0,4).forEach(p=>addPreset(l,p));l.adult=true;S.now=new Date(2026,11,23,22,25).getTime();S.scheds=[{id:'n',days:[1,2,3,4,5,6,7],start:1350,len:510,list:'1',lock:'strict',on:true}];U.app='focus';U.tab='sched'}
+    if(v==='opens'){l.name='論壇';addPreset(l,PRESETS[0]);l.on=true;l.opens=2;l.lock='text';S.msg='先去喝杯水，再決定要不要看';U.app=null}
+    if(v==='remind'){l.name='早晚不看社群';addPreset(l,PRESETS[0]);S.now=new Date(2026,11,23,21,41).getTime();S.scheds=[{id:'r',days:[1,2,3,4,5,6,7],start:1320,len:180,list:'1',lock:'strict',on:true}];U.app=null}
+    if(v==='phone'){S.phone=true;S.lock='text';S.dur=3600;begin(S.dur,S.lock,l,null,true);U.app=null}
+    if(v==='unlock'){addPreset(l,PRESETS[0]);S.lock='text';U.app='focus';U.tab='focus';begin(S.dur,S.lock,l)}
+  }
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a],[data-stop]');if(!b||!b.dataset.a||b.disabled)return;
+  if(A[b.dataset.a](b.dataset.v)!==false)render();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.enter){A[e.target.dataset.enter]();render()}if(e.key==='Escape'&&U.over){U.over=null;render()}});
+document.addEventListener('input',e=>{
+  const v=e.target.value,o=U.over,ok=$('ok');
+  switch(e.target.dataset.i){
+    case'name':if(v&&!S.lists.some(l=>l.name===v&&l.id!==U.edit))list(U.edit).name=v;break;
+    case'q':U.q=v;$('applist').innerHTML=appRows(list(U.edit),Object.entries(APPS).filter(([,n])=>n.toLowerCase().includes(v.toLowerCase())));break;
+    case'pw':ok.disabled=v.length<4;break;
+    case'pwd':ok.disabled=!v;$('cnt').textContent='';break;
+    case'typed':{const t=v.replace(/\s/g,'').toLowerCase();ok.disabled=t!==o.code;$('cnt').textContent=`${t.length} / ${o.code.length}`;$('cnt').className=o.code.startsWith(t)?'':'red';break}
+  }
+});
+reset();U.app='focus';render();
+setInterval(()=>{const b=sig();step(1000);const waiting=U.over&&U.over.mode==='delay'&&ready(U.over.id)&&S.now>=ready(U.over.id)&&$('ok')&&$('ok').disabled;if(b!==sig()||waiting)render();else clocks()},1000);
+</script>
+</body>
+</html>

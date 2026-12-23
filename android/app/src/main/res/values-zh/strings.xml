@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="blocker_description">讀取目前開啟的 App 和瀏覽器網址，用來封鎖你選的項目。資料不會離開這支手機。</string>
+    <string name="reminder_channel">提醒</string>
+    <string name="tile_focus">開始專注</string>
+    <string name="tile_whole_phone">整機鎖定</string>
+</resources>

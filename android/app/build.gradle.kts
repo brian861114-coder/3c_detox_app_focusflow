@@ -62,3 +62,9 @@ android {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    // The Android stubs of org.json throw in unit tests.
+    testImplementation("org.json:json:20240303")
+}

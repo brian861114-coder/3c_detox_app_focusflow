@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="blocker_description">Reads which app and which browser address is on screen, to block the ones you chose. Nothing leaves this phone.</string>
+    <string name="reminder_channel">Reminders</string>
+    <string name="tile_focus">Start Focus</string>
+    <string name="tile_whole_phone">Lock Phone</string>
+</resources>

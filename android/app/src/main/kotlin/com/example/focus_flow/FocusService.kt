@@ -37,6 +37,18 @@ class FocusService : Service() {
             private set
     }
 
+    private val clock by lazy { BlockClock(this) }
+
+    private fun now(): Long {
+        val rules = try {
+            BlockRules.parse(BlockStore(this).rulesJson)
+        } catch (e: org.json.JSONException) {
+            android.util.Log.e("FocusFlow", "Unreadable block rules", e)
+            null
+        }
+        return clock.now(rules).millis
+    }
+
     private val handler = Handler(Looper.getMainLooper())
     private var blockedApps: Set<String> = emptySet()
     private var endAtMillis = 0L
@@ -47,12 +59,13 @@ class FocusService : Service() {
     private val checkRunnable = object : Runnable {
         override fun run() {
             if (!isRunning) return
-            val now = System.currentTimeMillis()
+            val now = now()
             if (now > endAtMillis + SELF_STOP_GRACE_MS) {
                 stopFocusService()
                 return
             }
-            if (!resting) checkForegroundApp(now)
+            // BlockerService covers apps and websites; this is the fallback without it.
+            if (!resting && !BlockerService.isConnected) checkForegroundApp()
             notificationManager()?.notify(NOTIFICATION_ID, buildNotification(now))
             handler.postDelayed(this, 1000)
         }
@@ -62,7 +75,7 @@ class FocusService : Service() {
         super.onCreate()
         createNotificationChannel()
         val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(System.currentTimeMillis()), type)
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(now()), type)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -74,7 +87,7 @@ class FocusService : Service() {
         val apps = intent?.getStringArrayListExtra(EXTRA_BLOCKED_APPS)
         if (apps != null) {
             val seconds = intent.getIntExtra(EXTRA_REMAINING_SECONDS, 0)
-            applyState(apps.toSet(), System.currentTimeMillis() + seconds * 1000L, intent.getBooleanExtra(EXTRA_RESTING, false))
+            applyState(apps.toSet(), now() + seconds * 1000L, intent.getBooleanExtra(EXTRA_RESTING, false))
             saveState()
         } else if (!restoreState()) {
             // Restarted by the system (START_STICKY) after the session already ended.
@@ -106,7 +119,7 @@ class FocusService : Service() {
     private fun restoreState(): Boolean {
         val prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val endAt = prefs.getLong("endAtMillis", 0L)
-        if (endAt <= System.currentTimeMillis()) return false
+        if (endAt <= now()) return false
         applyState(prefs.getStringSet(EXTRA_BLOCKED_APPS, emptySet()) ?: emptySet(), endAt, prefs.getBoolean(EXTRA_RESTING, false))
         return true
     }
@@ -115,11 +128,13 @@ class FocusService : Service() {
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
     }
 
-    private fun checkForegroundApp(now: Long) {
+    private fun checkForegroundApp() {
         val usm = getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager ?: return
         // Track the latest foreground app across checks, so staying inside a
         // blocked app (which emits no new events) is still detected.
         // Small overlap so late-reported events are not missed; replaying them is harmless.
+        // Usage events carry the system time, which may differ from the trusted one.
+        val now = System.currentTimeMillis()
         val begin = if (lastEventQueryMillis == 0L) now - 10_000 else lastEventQueryMillis - 2_000
         val usageEvents = usm.queryEvents(begin, now)
         lastEventQueryMillis = now
@@ -152,7 +167,7 @@ class FocusService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Focus Mode Active")
             .setContentText(contentText)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(R.drawable.ic_leaf)
             .setContentIntent(openApp)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

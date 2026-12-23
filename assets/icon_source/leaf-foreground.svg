@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="a-foreground-leaf" gradientUnits="userSpaceOnUse" x1="400" y1="580" x2="670" y2="358">
+    <stop offset="0" stop-color="#258450"/>
+    <stop offset="0.55" stop-color="#42a256"/>
+    <stop offset="1" stop-color="#81bf59"/>
+  </linearGradient>
+  <linearGradient id="a-foreground-lit" gradientUnits="userSpaceOnUse" x1="385" y1="602" x2="611" y2="337">
+    <stop offset="0" stop-color="#399b52"/>
+    <stop offset="0.62" stop-color="#77bf60"/>
+    <stop offset="1" stop-color="#a9d77c"/>
+  </linearGradient>
+  <linearGradient id="a-foreground-vein" gradientUnits="userSpaceOnUse" x1="320" y1="688" x2="704" y2="346">
+    <stop offset="0" stop-color="#287945"/>
+    <stop offset="0.23" stop-color="#428e49"/>
+    <stop offset="0.58" stop-color="#b6de89"/>
+    <stop offset="1" stop-color="#dcf1b0"/>
+  </linearGradient>
+</defs>
+<path fill="url(#a-foreground-leaf)" d="M375 627C335 548 370 466 451 410C521 361 619 365 724 329C714 431 694 533 635 598C565 671 450 673 375 627Z"/>
+<path fill="url(#a-foreground-lit)" d="M375 627C335 548 370 466 451 410C521 361 619 365 724 329C651 416 561 504 475 561C428 592 395 610 375 627Z"/>
+<path fill="url(#a-foreground-vein)" d="M306 692C335 661 386 622 470 555C556 488 641 417 710 344C648 425 563 502 480 569C402 632 350 671 319 704C313 710 300 699 306 692Z"/>
+</svg>
